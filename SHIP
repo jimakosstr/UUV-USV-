@@ -1,0 +1,53 @@
+Algorithm: Time-Dependent A* for Ship Weather Routing
+
+Input:
+    start, goal
+    grid G
+    weather fields W, Hs, Uc
+    ship parameters
+    lambda
+    P_max, H_max
+
+Output:
+    optimal route Π*
+
+1. Initialize OPEN set with start node
+2. Set g(start) = 0
+3. Set f(start) = h(start)
+4. CLOSED = empty
+
+5. While OPEN is not empty:
+6.     n = node in OPEN with minimum f(n)
+7.     If n is goal:
+8.         return reconstructed path
+
+9.     Remove n from OPEN
+10.    Add n to CLOSED
+
+11.    For each neighbor m of n:
+12.        Determine motion direction from n to m
+13.        Interpolate weather/current data at (m, t_arrival)
+14.        Compute ground speed Vg
+15.        Compute travel time Δt
+16.        Compute R_total = R_calm + R_wind + R_waves
+17.        Compute required power P_req
+18.        If Hs > H_max or P_req > P_max or Vg <= 0:
+19.            continue
+
+20.        Compute fuel rate mf_dot
+21.        Compute transition cost:
+               c(n,m) = mf_dot * Δt + lambda * Δt
+22.        tentative_g = g(n) + c(n,m)
+
+23.        If m in CLOSED and tentative_g >= g(m):
+24.            continue
+
+25.        If m not in OPEN or tentative_g < g(m):
+26.            parent(m) = n
+27.            g(m) = tentative_g
+28.            h(m) = heuristic(m, goal)
+29.            f(m) = g(m) + h(m)
+30.            if m not in OPEN:
+31.                add m to OPEN
+
+32. Return failure
